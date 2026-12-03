@@ -14,6 +14,15 @@
 
 ---
 
+## 👥 Equipe e Responsabilidades
+
+| Integrante | Escopo e Entregas |
+| :--- | :--- |
+| **Rayssa** | Desenvolvimento completo da base do sistema desde a `v0.0.0` até a `v5.1.0` (arquitetura MVC, padrão DAO e persistência em arquivo TXT), além da criação do modelo visual e estrutural (wireframes/mockups) da interface da Agenda de Contatos. |
+| **Felipe Chen Fan** | Continuidade do desenvolvimento a partir da `v6.0.0`, assumindo a migração da persistência para banco de dados relacional (**JDBC + MySQL**) e a implementação das etapas seguintes do projeto. |
+
+---
+
 ## 📝 Descrição
 
 A **Agenda de Contatos** é um módulo desktop de gestão de contatos pessoais e profissionais desenvolvido como parte do ecossistema de sistemas da **Prosa Code**, além de atuar como um projeto didático incremental para acompanhar a evolução dos conceitos trabalhados na disciplina de **Programação Orientada a Objetos (POO)**.

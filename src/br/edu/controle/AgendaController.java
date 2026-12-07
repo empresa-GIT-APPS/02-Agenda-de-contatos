@@ -30,6 +30,16 @@ public class AgendaController {
         return dao.buscarPorNome(nome);
     }
 
+    public List<Contato> listarFavoritos() throws SQLException { return dao.listarFavoritos(); }
+
+    public List<Contato> listarPorCategoria(String categoria) throws SQLException {
+        return dao.listarPorCategoria(categoria);
+    }
+
+    public boolean alternarFavorito(int id, boolean favorito) throws SQLException {
+        return dao.alternarFavorito(id, favorito);
+    }
+
     public boolean atualizarContato(Contato contato) throws SQLException {
         return dao.atualizar(contato);
     }

@@ -20,7 +20,7 @@
 | Integrante | Escopo e Entregas |
 | :--- | :--- |
 | **Rayssa** | Desenvolvimento completo da base do sistema desde a `v0.0.0` até a `v5.1.0` (arquitetura MVC, padrão DAO e persistência em arquivo TXT), além da criação do modelo visual e estrutural (wireframes/mockups) da interface da Agenda de Contatos. |
-| **Felipe Chen Fan** | Implementação da `v6.0.0`, com migração da persistência para banco de dados relacional (**JDBC + MySQL**), mantendo a arquitetura MVC e o padrão DAO. |
+| **Felipe Chen Fan** | Implementação da `v6.0.0`, com migração da persistência para banco de dados relacional (**JDBC + MySQL**), e evolução para a `v6.1.0`, com campos complementares, favoritos, filtros e fluxos de edição e exclusão com confirmação visual, mantendo MVC e DAO. |
 
 ---
 
@@ -111,7 +111,7 @@ Maria;85999999999;maria@email.com
 João;85988888888;joao@email.com
 ```
 
-### Versão em desenvolvimento: `v6.0.0` — JDBC + MySQL
+### Base concluída: `v6.0.0` — JDBC + MySQL
 
 A versão `v6.0.0`, implementada por **Felipe Chen Fan**, substitui o DAO de arquivo por acesso JDBC ao banco MySQL e mantém a organização MVC. O sistema verifica a existência do banco `dbAgenda` e da tabela `tbContato`; quando necessário, solicita autorização no terminal antes de criá-los.
 
@@ -150,7 +150,8 @@ A validação final da versão depende de compilação no Eclipse e de uma conex
 | **`v4.1.0`** | DAO orientado a objetos, com construtor e métodos de instância |
 | **`v5.0.0`** | Introdução ao padrão MVC e separação entre Model, View e Controller |
 | **`v5.1.0`** | Consolidação do MVC, centralização das interações na View e simplificação da classe `Principal` |
-| **`v6.0.0`** *(Em desenvolvimento)* | Persistência JDBC/MySQL, busca por ID ou nome e atualização/exclusão pelo ID |
+| **`v6.0.0`** | Persistência JDBC/MySQL, busca por ID ou nome e atualização/exclusão pelo ID |
+| **`v6.1.0`** | Campos complementares do contato, migração segura do schema, favoritos, filtro por categoria, listagem tabular e confirmação visual nos fluxos de edição e exclusão |
 
 ### 🗺️ Próxima Evolução (Roadmap)
 - **`v7.0.0` — Interface gráfica:** Planejar a migração da interação de terminal para uma interface JavaFX/FXML integrada ao MVC e ao DAO.
@@ -281,3 +282,23 @@ O histórico abaixo registra as versões do produto documentadas pela equipe; a 
 ```
 
 O diretório `.git/` contém metadados do controle de versão e não faz parte dos arquivos do produto. `bin/` contém classes compiladas; `.settings/` guarda preferências locais do Eclipse.
+
+## Estado atual do produto — v6.1.0
+
+A versão `v6.1.0` amplia os dados de cada contato com categoria, indicador de favorito, endereço/cidade e observações. O cadastro, a edição, as consultas e a listagem persistem esses campos em MySQL por JDBC.
+
+A tabela principal exibe ID, favorito, nome, celular, e-mail e categoria em colunas alinhadas, com textos longos reduzidos para caber na tela. A opção de detalhes mostra também endereço e observações. O menu inclui listagem de favoritos, filtro pelas categorias Geral, Família, Amigos e Trabalho, e alternância de favorito por ID.
+
+Na inicialização, o sistema cria a tabela com as novas colunas quando ela ainda não existe. Se a tabela da v6.0.0 já existir, consulta INFORMATION_SCHEMA.COLUMNS e adiciona somente colunas ausentes por ALTER TABLE, sem remover nem substituir os registros existentes. Essa migração depende das permissões de alteração de schema do usuário MySQL configurado.
+
+A v6.1.0 mantém Java 21, MVC, DAO, JDBC e MySQL. Antes de publicar uma release, compile o projeto e valide a conexão e as operações com um servidor MySQL configurado.
+
+Na exclusão, a aplicação busca o contato pelo ID, apresenta todos os dados e só remove o registro após confirmação com `S` ou `SIM`. Nas edições, os valores atuais são exibidos entre colchetes; pressionar Enter mantém cada valor, e `-` limpa os campos opcionais de endereço e observações.
+
+### Recursos e correções da v6.1.0
+
+- Persistência dos campos `categoria`, `favorito`, `endereco` e `observacoes` em `dbAgenda.tbContato`, com migração automática e não destrutiva das colunas ausentes.
+- Listagem tabular alinhada, filtro por favoritos e categoria, detalhes completos por ID e pré-visualização com confirmação explícita antes da exclusão.
+- Edição com exibição dos valores atuais; Enter conserva o valor correspondente. Endereço e observações podem ser limpos digitando `-`.
+- Foram corrigidas falhas de validação herdadas de versões anteriores: nome obrigatório com pelo menos dois caracteres e que não seja formado somente por números; celular obrigatório com 8 a 15 dígitos e máscara permitida; e-mail opcional validado quando preenchido; categoria limitada às opções numeradas de 1 a 4; favorito limitado a S/SIM/N/NAO/NÃO. Entradas inválidas são recusadas e solicitadas novamente.
+- Ajuste do alinhamento das caixas do console, reorganização do menu com a opção `0` para sair e leitura de entrada sem bloqueio antes da exibição do menu.

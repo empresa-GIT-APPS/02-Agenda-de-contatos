@@ -34,10 +34,10 @@ public class Principal {
                         view.mostrarMensagem("Inicialização cancelada: a tabela não foi criada.");
                         return;
                     }
-                    if (!inicializador.prepararTabela(true)) {
-                        view.mostrarMensagem("Não foi possível preparar a tabela de contatos.");
-                        return;
-                    }
+                }
+                if (!inicializador.prepararTabela(true)) {
+                    view.mostrarMensagem("Não foi possível preparar a tabela de contatos.");
+                    return;
                 }
 
                 ContatoDAO dao = new ContatoDAO(conexao);

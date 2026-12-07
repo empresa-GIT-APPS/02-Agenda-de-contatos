@@ -12,6 +12,8 @@ import br.edu.modelo.Contato;
 
 public class ContatoDAO {
 
+    private static final String COLUNAS = "id, nome, cel, email, categoria, favorito, endereco, observacoes";
+
     private final Conexao conexao;
 
     public ContatoDAO(Conexao conexao) {
@@ -23,18 +25,23 @@ public class ContatoDAO {
     }
 
     public boolean adicionar(Contato contato) throws SQLException {
-        String sql = "INSERT INTO tbContato (nome, cel, email) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO tbContato (nome, cel, email, categoria, favorito, endereco, observacoes) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, contato.getNome());
             stmt.setString(2, contato.getCelular());
             stmt.setString(3, contato.getEmail());
+            stmt.setString(4, contato.getCategoria());
+            stmt.setBoolean(5, contato.isFavorito());
+            stmt.setString(6, contato.getEndereco());
+            stmt.setString(7, contato.getObservacoes());
             return stmt.executeUpdate() > 0;
         }
     }
 
     public List<Contato> listar() throws SQLException {
-        String sql = "SELECT id, nome, cel, email FROM tbContato ORDER BY nome, id";
+        String sql = "SELECT " + COLUNAS + " FROM tbContato ORDER BY nome, id";
         List<Contato> contatos = new ArrayList<>();
         try (Connection conn = obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql);
@@ -47,7 +54,7 @@ public class ContatoDAO {
     }
 
     public Contato buscarPorId(int id) throws SQLException {
-        String sql = "SELECT id, nome, cel, email FROM tbContato WHERE id = ?";
+        String sql = "SELECT " + COLUNAS + " FROM tbContato WHERE id = ?";
         try (Connection conn = obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, id);
@@ -58,7 +65,7 @@ public class ContatoDAO {
     }
 
     public List<Contato> buscarPorNome(String nome) throws SQLException {
-        String sql = "SELECT id, nome, cel, email FROM tbContato "
+        String sql = "SELECT " + COLUNAS + " FROM tbContato "
                 + "WHERE nome LIKE ? ORDER BY nome, id";
         List<Contato> contatos = new ArrayList<>();
         try (Connection conn = obterConexao();
@@ -74,13 +81,18 @@ public class ContatoDAO {
     }
 
     public boolean atualizar(Contato contato) throws SQLException {
-        String sql = "UPDATE tbContato SET nome = ?, cel = ?, email = ? WHERE id = ?";
+        String sql = "UPDATE tbContato SET nome = ?, cel = ?, email = ?, categoria = ?, "
+                + "favorito = ?, endereco = ?, observacoes = ? WHERE id = ?";
         try (Connection conn = obterConexao();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, contato.getNome());
             stmt.setString(2, contato.getCelular());
             stmt.setString(3, contato.getEmail());
-            stmt.setInt(4, contato.getId());
+            stmt.setString(4, contato.getCategoria());
+            stmt.setBoolean(5, contato.isFavorito());
+            stmt.setString(6, contato.getEndereco());
+            stmt.setString(7, contato.getObservacoes());
+            stmt.setInt(8, contato.getId());
             return stmt.executeUpdate() > 0;
         }
     }
@@ -94,8 +106,45 @@ public class ContatoDAO {
         }
     }
 
+    public List<Contato> listarFavoritos() throws SQLException {
+        return listarPorConsulta("SELECT " + COLUNAS + " FROM tbContato WHERE favorito = ? ORDER BY nome, id", true);
+    }
+
+    public List<Contato> listarPorCategoria(String categoria) throws SQLException {
+        String sql = "SELECT " + COLUNAS + " FROM tbContato WHERE categoria = ? ORDER BY nome, id";
+        List<Contato> contatos = new ArrayList<>();
+        try (Connection conn = obterConexao(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, categoria);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) contatos.add(mapearContato(rs));
+            }
+        }
+        return contatos;
+    }
+
+    public boolean alternarFavorito(int id, boolean favorito) throws SQLException {
+        String sql = "UPDATE tbContato SET favorito = ? WHERE id = ?";
+        try (Connection conn = obterConexao(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setBoolean(1, favorito);
+            stmt.setInt(2, id);
+            return stmt.executeUpdate() > 0;
+        }
+    }
+
+    private List<Contato> listarPorConsulta(String sql, boolean favorito) throws SQLException {
+        List<Contato> contatos = new ArrayList<>();
+        try (Connection conn = obterConexao(); PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setBoolean(1, favorito);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) contatos.add(mapearContato(rs));
+            }
+        }
+        return contatos;
+    }
+
     private Contato mapearContato(ResultSet rs) throws SQLException {
-        return new Contato(rs.getInt("id"), rs.getString("nome"),
-                rs.getString("cel"), rs.getString("email"));
+        return new Contato(rs.getInt("id"), rs.getString("nome"), rs.getString("cel"),
+                rs.getString("email"), rs.getString("categoria"), rs.getBoolean("favorito"),
+                rs.getString("endereco"), rs.getString("observacoes"));
     }
 }

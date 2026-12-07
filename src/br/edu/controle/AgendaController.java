@@ -1,5 +1,6 @@
 package br.edu.controle;
 
+import java.sql.SQLException;
 import java.util.List;
 
 import br.edu.dao.ContatoDAO;
@@ -7,57 +8,33 @@ import br.edu.modelo.Contato;
 
 public class AgendaController {
 
-    private List<Contato> contatos;
-    private ContatoDAO dao;
+    private final ContatoDAO dao;
 
-    public AgendaController(List<Contato> contatos, ContatoDAO dao) {
-        this.contatos = contatos;
+    public AgendaController(ContatoDAO dao) {
         this.dao = dao;
     }
-    
-    public void adicionarContato(Contato contato) {
-        contatos.add(contato);
+
+    public boolean adicionarContato(Contato contato) throws SQLException {
+        return dao.adicionar(contato);
     }
-    
-    public List<Contato> listarContatos() {
-    	return contatos;
+
+    public List<Contato> listarContatos() throws SQLException {
+        return dao.listar();
     }
-    
-    public Contato pesquisarContato(String nome) {
 
-        for (Contato contato : contatos) {
-
-            if (contato.getNome().equalsIgnoreCase(nome)) {
-                return contato;
-            }
-        }
-
-        return null;
+    public Contato pesquisarContatoPorId(int id) throws SQLException {
+        return dao.buscarPorId(id);
     }
-    
-    public boolean atualizarContato(String nome, String novoNome, String novoCelular, String novoEmail) {
 
-        Contato contato = pesquisarContato(nome);
-
-        if (contato == null) return false;
-
-        contato.setNome(novoNome);
-        contato.setCelular(novoCelular);
-        contato.setEmail(novoEmail);
-
-        return true;
+    public List<Contato> pesquisarContatosPorNome(String nome) throws SQLException {
+        return dao.buscarPorNome(nome);
     }
-    
-    public boolean excluirContato(String nome) {
 
-        Contato contato = pesquisarContato(nome);
-
-        if (contato == null) return false;
-
-        return contatos.remove(contato);
+    public boolean atualizarContato(Contato contato) throws SQLException {
+        return dao.atualizar(contato);
     }
-    
-    public boolean salvarContatos() {
-        return dao.salvarContatos(contatos);
+
+    public boolean excluirContato(int id) throws SQLException {
+        return dao.excluir(id);
     }
 }

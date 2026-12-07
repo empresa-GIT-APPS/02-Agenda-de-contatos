@@ -2,12 +2,13 @@
 
 > *"Conectando pessoas, ideias e histórias através do código."* ☕📖
 
-**Startup:** Prosa Code  
-**Disciplina:** Programação Orientada a Objetos (POO) — IFCE  
-**Docente:** Prof. Roger Moura Sarmento  
+**Startup:** Prosa Code<br>
+**Disciplina:** Programação Orientada a Objetos (POO) — IFCE<br>
+**Docente:** Prof. Roger Moura Sarmento
 
-![Java](https://img.shields.io/badge/Java-17-47232C?style=for-the-badge&logo=openjdk&logoColor=D2E7AA)
-![JavaFX](https://img.shields.io/badge/Interface-JavaFX-66997B?style=for-the-badge&logo=java&logoColor=white)
+![Java](https://img.shields.io/badge/Java-21-47232C?style=for-the-badge&logo=openjdk&logoColor=D2E7AA)
+![Interface](https://img.shields.io/badge/Interface-Terminal-66997B?style=for-the-badge&logo=windowsterminal&logoColor=white)
+![JDBC](https://img.shields.io/badge/Persist%C3%AAncia-JDBC-66997B?style=for-the-badge)
 ![MySQL](https://img.shields.io/badge/Banco_de_Dados-MySQL-A4CA8B?style=for-the-badge&logo=mysql&logoColor=27081D)
 ![License](https://img.shields.io/badge/Licen%C3%A7a-MIT-27081D?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-Em_Desenvolvimento-66997B?style=for-the-badge)
@@ -19,7 +20,7 @@
 | Integrante | Escopo e Entregas |
 | :--- | :--- |
 | **Rayssa** | Desenvolvimento completo da base do sistema desde a `v0.0.0` até a `v5.1.0` (arquitetura MVC, padrão DAO e persistência em arquivo TXT), além da criação do modelo visual e estrutural (wireframes/mockups) da interface da Agenda de Contatos. |
-| **Felipe Chen Fan** | Continuidade do desenvolvimento a partir da `v6.0.0`, assumindo a migração da persistência para banco de dados relacional (**JDBC + MySQL**) e a implementação das etapas seguintes do projeto. |
+| **Felipe Chen Fan** | Implementação da `v6.0.0`, com migração da persistência para banco de dados relacional (**JDBC + MySQL**), mantendo a arquitetura MVC e o padrão DAO. |
 
 ---
 
@@ -29,7 +30,7 @@ A **Agenda de Contatos** é um módulo desktop de gestão de contatos pessoais e
 
 O sistema acompanha a evolução dos conceitos de programação — desde a utilização de variáveis e estruturas de dados em console até a aplicação de princípios de orientação a objetos, organização em camadas, persistência e uma interface gráfica rica em estilo *pixel art*, inspirada na estética botânica e acolhedora de cafés.
 
-Na sua versão final, o módulo oferece uma solução prática e intuitiva para organização de rede de contatos, permitindo a filtragem rápida por categorias (*Favoritos*, *Amigos*, *Família*, *Trabalho*), busca dinâmica e navegação por índice alfabético (A-Z).
+Na `v6.0.0`, a aplicação Java de terminal permite cadastrar, listar, pesquisar, atualizar e excluir contatos armazenados no MySQL. Categorias, favoritos e navegação alfabética aparecem nos materiais de UI/UX como protótipo e planejamento visual; esses recursos não fazem parte da aplicação Java desta versão.
 
 ---
 
@@ -37,21 +38,21 @@ Na sua versão final, o módulo oferece uma solução prática e intuitiva para 
 
 - 📇 **Gestão de Contatos:** Cadastrar, listar, pesquisar, atualizar e excluir contatos (atributos: **Nome**, **Celular** e **E-mail**), além de apresentar informações sobre o sistema.
 
-- 💾 **Persistência de Dados:** Salvar contatos em arquivo TXT e recuperá-los automaticamente ao iniciar a aplicação, evoluindo posteriormente para persistência relacional em MySQL.
+- 💾 **Persistência de Dados:** Armazenar os contatos no MySQL por meio de JDBC. O arquivo `contatos.txt` permanece no projeto como registro legado e não é importado automaticamente.
 
-- 🗂️ **Categorização Prática:** Organizar registros em grupos definidos (*Todos*, *Favoritos*, *Amigos*, *Família* e *Trabalho*).
+- 🗂️ **Categorização Prática:** Planejar categorias (*Todos*, *Favoritos*, *Amigos*, *Família* e *Trabalho*) para uma evolução futura da aplicação.
 
-- 🔍 **Busca e Navegação Ágil:** Oferecer barra de pesquisa dinâmica por nome/telefone e filtro lateral por índice alfabético (A, B, C, D...).
+- 🔍 **Busca e Navegação Ágil:** Na versão atual, pesquisar contatos por ID ou por nome, incluindo correspondências parciais. Filtros visuais e índice alfabético permanecem planejados.
 
 - 🎨 **Interface Temática em Pixel Art:** Proporcionar uma experiência gráfica imersiva alinhada à paleta de cores oficial da Prosa Code.
 
-- 🧩 **Evolução Incremental em POO:** Aplicar progressivamente classes e objetos, coleções tipadas, encapsulamento, construtores, injeção de dependências, padrões arquiteturais (**DAO** e **MVC**), interface gráfica (**JavaFX/FXML**) e banco de dados (**JDBC/MySQL**).
+- 🧩 **Evolução Incremental em POO:** Aplicar classes e objetos, coleções tipadas, encapsulamento, construtores, injeção de dependências e os padrões arquiteturais (**DAO** e **MVC**). A aplicação atual usa **JDBC/MySQL**; interface gráfica permanece planejada.
 
 ---
 
 ## 🚀 Evolução do Projeto
 
-### 📌 Versão Atual: `v5.1.0` — MVC Completo
+### 📌 Base anterior: `v5.1.0` — MVC Completo
 Nesta versão, consolidamos a implementação do padrão arquitetural **MVC (Model-View-Controller)** introduzido na `v5.0.0`. Anteriormente, a classe `Principal` ainda controlava o menu e coordenava as chamadas entre View e Controller; agora, toda a interação com o usuário foi centralizada em `AgendaView` (absorvendo as responsabilidades da antiga classe `Uteis`), simplificando `Principal` e aprimorando o desacoplamento entre as camadas.
 
 - **Principais Alterações:**
@@ -110,6 +111,24 @@ Maria;85999999999;maria@email.com
 João;85988888888;joao@email.com
 ```
 
+### Versão em desenvolvimento: `v6.0.0` — JDBC + MySQL
+
+A versão `v6.0.0`, implementada por **Felipe Chen Fan**, substitui o DAO de arquivo por acesso JDBC ao banco MySQL e mantém a organização MVC. O sistema verifica a existência do banco `dbAgenda` e da tabela `tbContato`; quando necessário, solicita autorização no terminal antes de criá-los.
+
+O CRUD utiliza consultas parametrizadas. A busca por nome aceita correspondências parciais, e a atualização e a exclusão identificam o registro pelo ID. `contatos.txt` é mantido intacto como arquivo legado e não é importado automaticamente.
+
+O banco contém `tbContato` com `id INT AUTO_INCREMENT PRIMARY KEY`, `nome VARCHAR(100) NOT NULL`, `cel VARCHAR(20)` e `email VARCHAR(100)`. O campo Java `celular` corresponde à coluna `cel`.
+
+#### Configuração local do MySQL
+
+O projeto lê as variáveis de ambiente `DB_URL`, `DB_USER` e `DB_PASSWORD`. Para execução local sem configuração adicional, os valores padrão são `jdbc:mysql://localhost:3306/`, `root` e senha vazia. Configure credenciais próprias na configuração de execução do Eclipse; não registre senhas reais no repositório.
+
+O projeto usa Java 21 no Eclipse e inclui o MySQL Connector/J em `lib/mysql-connector-j-26.10.0.jar`, registrado no Build Path.
+
+Na estrutura da v6.0.0, `Conexao` e `InicializadorBanco` ficam em `src/br/edu/conexao/`; o driver fica em `lib/`. A estrutura visual e os recursos de UI/UX documentados mais adiante continuam separados do aplicativo de terminal.
+
+A validação final da versão depende de compilação no Eclipse e de uma conexão com um servidor MySQL configurado.
+
 ### 📜 Histórico Completo de Versões
 
 | Versão | Descrição |
@@ -130,14 +149,14 @@ João;85988888888;joao@email.com
 | **`v4.0.0`** | Introdução ao padrão DAO e organização em pacotes |
 | **`v4.1.0`** | DAO orientado a objetos, com construtor e métodos de instância |
 | **`v5.0.0`** | Introdução ao padrão MVC e separação entre Model, View e Controller |
-| **`v5.1.0`** *(Atual)* | Consolidação do MVC, centralização das interações na View e simplificação da classe `Principal` |
+| **`v5.1.0`** | Consolidação do MVC, centralização das interações na View e simplificação da classe `Principal` |
+| **`v6.0.0`** *(Em desenvolvimento)* | Persistência JDBC/MySQL, busca por ID ou nome e atualização/exclusão pelo ID |
 
 ### 🗺️ Próxima Evolução (Roadmap)
-- **`v6.0.0` — JDBC + MySQL:** Substituir a persistência em arquivos TXT pelo banco de dados relacional **MySQL** utilizando **JDBC (Java Database Connectivity)**, adaptando `ContatoDAO` para comandos SQL sem precisar reescrever a interface ou a lógica de interação com o usuário.
-- **Versões Posteriores:** Interface gráfica (**JavaFX/FXML**) integrada ao ecossistema visual da Prosa Code.
+- **`v7.0.0` — Interface gráfica:** Planejar a migração da interação de terminal para uma interface JavaFX/FXML integrada ao MVC e ao DAO.
 
 ### 🏷️ Controle de Versões
-As entregas estáveis do projeto são identificadas no repositório por meio de **tags Git**:
+O histórico abaixo registra as versões do produto documentadas pela equipe; a lista não afirma que cada versão possua uma tag Git. Tags de release devem corresponder a entregas concluídas no repositório do produto.
 
 ```text
 - v0
@@ -169,12 +188,14 @@ As entregas estáveis do projeto são identificadas no repositório por meio de 
 
 ## ▶️ Como Executar
 
-1. Instalar o **Java JDK** (17 ou superior).
+1. Instalar o **Java JDK 21**.
 2. Abrir o projeto em uma IDE Java (como o Eclipse).
-3. Localizar a classe `Principal`, no pacote `br.edu.principal`.
-4. Executar o método `main()` e utilizar o menu apresentado no terminal.
+3. Instalar e iniciar o **MySQL Server**.
+4. Conferir se `lib/mysql-connector-j-26.10.0.jar` está no Build Path do Eclipse.
+5. Opcionalmente, configurar `DB_URL`, `DB_USER` e `DB_PASSWORD` nas variáveis de ambiente da configuração Run.
+6. Localizar `Principal`, no pacote `br.edu.principal`, e executar `main()`.
 
-> *Nota:* Os contatos serão carregados automaticamente quando o arquivo `contatos.txt` estiver disponível.
+> *Nota:* Na primeira execução, o aplicativo solicita autorização para criar o banco ou a tabela quando estiverem ausentes. O arquivo `contatos.txt` é legado e não é carregado pela versão MySQL.
 
 ---
 
@@ -182,50 +203,81 @@ As entregas estáveis do projeto são identificadas no repositório por meio de 
 
 | Categoria | Tecnologia | Descrição |
 | :--- | :--- | :--- |
-| **Linguagem** | Java 17+ | Linguagem principal orientada a objetos (POO, pacotes, encapsulamento, construtores) |
+| **Linguagem** | Java 21 | Linguagem principal orientada a objetos (POO, pacotes, encapsulamento, construtores) |
 | **Arquitetura** | Padrões MVC e DAO | Separação completa entre Model, View, Controller e persistência desacoplada |
 | **Coleções** | Java Collections Framework | Estruturas dinâmicas (`List` e `ArrayList`) |
-| **Persistência em Arquivo** | Java I/O (`java.io`) | Manipulação de arquivos `.txt` e tratamento de exceções via `ContatoDAO` |
-| **Interface Gráfica** | JavaFX (FXML) | Construção das telas e componentes visuais (`02-agenda-contatos.fxml`) |
-| **Banco de Dados** | MySQL | Armazenamento relacional dos contatos e categorias |
-| **Persistência Relacional** | JDBC | Conexão e execução de operações SQL nativas |
-| **Modelagem & Design** | Pixel Art UI / Scene Builder | Design visual temático e montagem dos componentes visuais |
-| **Controle de Versão** | Git / GitHub | Gestão do código-fonte, releases (tags) e documentação do repositório |
+| **Persistência legada** | Java I/O (`java.io`) | Arquivo `contatos.txt` preservado; não utilizado pela v6.0.0 |
+| **Interface** | Terminal | Entrada e saída textual na versão atual |
+| **Banco de Dados** | MySQL | Armazenamento relacional dos contatos em `dbAgenda.tbContato` |
+| **Persistência Relacional** | JDBC / MySQL Connector/J | Conexão e execução de operações SQL parametrizadas |
+| **Design visual** | Wireframes, mockups e protótipo HTML | Materiais de planejamento UI/UX; não são telas integradas ao aplicativo Java |
+| **Controle de Versão** | Git / GitHub | Gestão do histórico de código-fonte e documentação do repositório |
 
 ---
 
 ## 📂 Organização do Projeto
 
 ```text
-AGENDA_DE_CONTATOS/
-├── 📖 README.md
-├── ⚖️ LICENSE
-├── 🚫 .gitignore
-├── 📄 contatos.txt
-├── 💻 src/
-│   └── 📦 br/edu/
-│       ├── 🚀 principal/
-│       │   └── ☕ Principal.java
-│       ├── 🧩 modelo/
-│       │   └── ☕ Contato.java
-│       ├── 🖥️ visao/
-│       │   └── ☕ AgendaView.java
-│       ├── 🎮 controle/
-│       │   └── ☕ AgendaController.java
-│       └── 💾 dao/
-│           └── ☕ ContatoDAO.java
-├── 🎨 resources/
-│   ├── 🔹 icons/
-│   └── 🖼️ images/
-├── 📚 docs/
-│   ├── 📐 uml/
-│   └── 🎨 ui-ux/
-│       ├── ✏️ wireframes/
-│       │   ├── 📖 README.md
-│       │   └── 📷 esboco-agenda.jpeg
-│       └── 🖼️ mockups/
-│           ├── 📖 README.md
-│           ├── 🖼️ agenda-contatos-v1.png
-│           └── 🖼️ agenda-contatos-v2.png
-└── 🗄️ database/
+02-Agenda-de-contatos-v6/
+├── .classpath
+├── .gitignore
+├── .project
+├── .settings/                         # Preferências locais do Eclipse
+├── LICENSE
+├── README.md
+├── contatos.txt                       # Arquivo legado; não usado pela v6.0.0
+├── bin/                               # Saída de compilação, gerada pelo Eclipse
+│   └── br/edu/
+│       ├── conexao/{Conexao,InicializadorBanco}.class
+│       ├── controle/AgendaController.class
+│       ├── dao/ContatoDAO.class
+│       ├── modelo/Contato.class
+│       ├── principal/Principal.class
+│       └── visao/AgendaView.class
+├── database/
+│   ├── README.md
+│   ├── DER/.gitkeep
+│   ├── DL/.gitkeep
+│   └── scripts/.gitkeep
+├── docs/
+│   ├── README.md
+│   ├── diagrams/.gitkeep
+│   ├── presentations/.gitkeep
+│   ├── uml/.gitkeep
+│   └── ui-ux/
+│       ├── README.md
+│       ├── mockups/
+│       │   ├── README.md
+│       │   ├── agenda-contatos-v1.png
+│       │   └── agenda-contatos-v2.png
+│       ├── prototypes/
+│       │   ├── README.md
+│       │   ├── .gitkeep
+│       │   └── prosa_code_agenda_de_contatos_16_bit.html
+│       └── wireframes/
+│           ├── README.md
+│           └── esboco-agenda.jpeg
+├── lib/
+│   └── mysql-connector-j-26.10.0.jar
+├── resources/
+│   ├── README.md
+│   ├── icons/.gitkeep
+│   └── images/.gitkeep
+├── src/br/edu/
+│   ├── conexao/
+│   │   ├── Conexao.java
+│   │   └── InicializadorBanco.java
+│   ├── controle/AgendaController.java
+│   ├── dao/ContatoDAO.java
+│   ├── modelo/Contato.java
+│   ├── principal/Principal.java
+│   └── visao/AgendaView.java
+└── support/
+    ├── README.md
+    ├── documents/.gitkeep
+    ├── references/.gitkeep
+    ├── tutorials/.gitkeep
+    └── videos/.gitkeep
 ```
+
+O diretório `.git/` contém metadados do controle de versão e não faz parte dos arquivos do produto. `bin/` contém classes compiladas; `.settings/` guarda preferências locais do Eclipse.

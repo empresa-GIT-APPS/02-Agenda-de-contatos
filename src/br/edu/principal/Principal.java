@@ -1,37 +1,52 @@
 package br.edu.principal;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.sql.SQLException;
 import java.util.Scanner;
 
+import br.edu.conexao.Conexao;
+import br.edu.conexao.InicializadorBanco;
 import br.edu.controle.AgendaController;
 import br.edu.dao.ContatoDAO;
-import br.edu.modelo.Contato;
 import br.edu.visao.AgendaView;
 
 public class Principal {
-	
-	public static void main(String[] args) {
 
-		// Criar a coleção de contatos
-        List<Contato> contatos = new ArrayList<>();
+    public static void main(String[] args) {
+        try (Scanner sc = new Scanner(System.in)) {
+            AgendaView view = new AgendaView(sc);
+            Conexao conexao = new Conexao();
+            InicializadorBanco inicializador = new InicializadorBanco(conexao);
 
-        // Criar o DAO e carregar os contatos
-        ContatoDAO dao = new ContatoDAO("contatos.txt");
-        dao.carregarContatos(contatos);
+            try {
+                if (!inicializador.bancoExiste()) {
+                    if (!view.confirmarCriacaoBanco()) {
+                        view.mostrarMensagem("Inicialização cancelada: o banco não foi criado.");
+                        return;
+                    }
+                    if (!inicializador.prepararBanco(true)) {
+                        view.mostrarMensagem("Não foi possível preparar o banco de dados.");
+                        return;
+                    }
+                }
 
-        // Criar o Controller
-        AgendaController controller =
-                new AgendaController(contatos, dao);
+                if (!inicializador.tabelaExiste()) {
+                    if (!view.confirmarCriacaoTabela()) {
+                        view.mostrarMensagem("Inicialização cancelada: a tabela não foi criada.");
+                        return;
+                    }
+                    if (!inicializador.prepararTabela(true)) {
+                        view.mostrarMensagem("Não foi possível preparar a tabela de contatos.");
+                        return;
+                    }
+                }
 
-        // Criar a View
-        Scanner sc = new Scanner(System.in);
-        AgendaView view = new AgendaView(sc, controller);
-
-        // Iniciar a aplicação
-        view.iniciar();
-
-        // Liberar o recurso de entrada
-        sc.close();
-    }	
+                ContatoDAO dao = new ContatoDAO(conexao);
+                AgendaController controller = new AgendaController(dao);
+                view.setController(controller);
+                view.iniciar();
+            } catch (SQLException e) {
+                view.mostrarMensagem("Falha ao iniciar ou acessar o banco: " + e.getMessage());
+            }
+        }
+    }
 }

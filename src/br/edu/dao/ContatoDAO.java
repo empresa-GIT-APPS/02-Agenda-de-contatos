@@ -1,86 +1,101 @@
 package br.edu.dao;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
+import br.edu.conexao.Conexao;
 import br.edu.modelo.Contato;
 
 public class ContatoDAO {
-	
-	private String caminhoArquivo;
 
-	public ContatoDAO(String caminhoArquivo) {
-		this.caminhoArquivo = caminhoArquivo;
-	}
+    private final Conexao conexao;
 
-	public boolean salvarContatos(List<Contato> contatos) {
+    public ContatoDAO(Conexao conexao) {
+        this.conexao = conexao;
+    }
 
-	    try (PrintWriter pw = new PrintWriter(new FileWriter(caminhoArquivo))) {
+    private Connection obterConexao() throws SQLException {
+        return conexao.getConexaoAgenda();
+    }
 
-	        for (Contato contato : contatos) {
+    public boolean adicionar(Contato contato) throws SQLException {
+        String sql = "INSERT INTO tbContato (nome, cel, email) VALUES (?, ?, ?)";
+        try (Connection conn = obterConexao();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, contato.getNome());
+            stmt.setString(2, contato.getCelular());
+            stmt.setString(3, contato.getEmail());
+            return stmt.executeUpdate() > 0;
+        }
+    }
 
-	            String linha = contato.getNome() + ";"
-	                         + contato.getCelular() + ";"
-	                         + contato.getEmail();
+    public List<Contato> listar() throws SQLException {
+        String sql = "SELECT id, nome, cel, email FROM tbContato ORDER BY nome, id";
+        List<Contato> contatos = new ArrayList<>();
+        try (Connection conn = obterConexao();
+             PreparedStatement stmt = conn.prepareStatement(sql);
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                contatos.add(mapearContato(rs));
+            }
+        }
+        return contatos;
+    }
 
-	            pw.println(linha);
-	        }
+    public Contato buscarPorId(int id) throws SQLException {
+        String sql = "SELECT id, nome, cel, email FROM tbContato WHERE id = ?";
+        try (Connection conn = obterConexao();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() ? mapearContato(rs) : null;
+            }
+        }
+    }
 
-	        System.out.println("Contatos salvos com sucesso!");
-	        return true;
+    public List<Contato> buscarPorNome(String nome) throws SQLException {
+        String sql = "SELECT id, nome, cel, email FROM tbContato "
+                + "WHERE nome LIKE ? ORDER BY nome, id";
+        List<Contato> contatos = new ArrayList<>();
+        try (Connection conn = obterConexao();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, "%" + nome + "%");
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    contatos.add(mapearContato(rs));
+                }
+            }
+        }
+        return contatos;
+    }
 
-	    } catch (IOException e) {
+    public boolean atualizar(Contato contato) throws SQLException {
+        String sql = "UPDATE tbContato SET nome = ?, cel = ?, email = ? WHERE id = ?";
+        try (Connection conn = obterConexao();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, contato.getNome());
+            stmt.setString(2, contato.getCelular());
+            stmt.setString(3, contato.getEmail());
+            stmt.setInt(4, contato.getId());
+            return stmt.executeUpdate() > 0;
+        }
+    }
 
-	        System.out.println("Erro ao salvar os contatos!");
-	        System.out.println("Motivo: " + e.getMessage());
-	        return false;
-	    }
-	}
-	
-	public void carregarContatos(List<Contato> contatos) {
+    public boolean excluir(int id) throws SQLException {
+        String sql = "DELETE FROM tbContato WHERE id = ?";
+        try (Connection conn = obterConexao();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, id);
+            return stmt.executeUpdate() > 0;
+        }
+    }
 
-	    File arquivo = new File(caminhoArquivo);
-
-	    if (!arquivo.exists()) return;
-
-	    try (BufferedReader br = new BufferedReader(new FileReader(arquivo))) {
-
-	        String linha;
-
-	        while ((linha = br.readLine()) != null) {
-
-	        	// Mantém colunas vazias para não estourar o índice do array
-                String[] dados = linha.split(";", -1);
-
-                // 1. Verifica se a estrutura tem exatamente 3 colunas
-                // 2. Garante que nenhuma das 3 colunas está vazia ou cheia de espaços
-                if (dados.length == 3 
-                        && !dados[0].trim().isEmpty() 
-                        && !dados[1].trim().isEmpty() 
-                        && !dados[2].trim().isEmpty()) {
-
-                    // Remove espaços sobressalentes nas pontas antes de salvar
-                    Contato contato = new Contato(
-                        dados[0].trim(), 
-                        dados[1].trim(), 
-                        dados[2].trim()
-                    );
-                    contatos.add(contato);
-
-	            } else {
-	            	// Agora qualquer linha como ";;", "Joao;;", ou "Joao;123" vai cair aqui
-                    System.out.println("Registro inválido ignorado: " + linha);
-	            }
-	        }
-	    } catch (IOException e) {
-	        System.out.println("Erro ao carregar os contatos!");
-	        System.out.println("Motivo: " + e.getMessage());
-	    }
-	}
-
+    private Contato mapearContato(ResultSet rs) throws SQLException {
+        return new Contato(rs.getInt("id"), rs.getString("nome"),
+                rs.getString("cel"), rs.getString("email"));
+    }
 }

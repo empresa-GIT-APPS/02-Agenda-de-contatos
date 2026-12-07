@@ -7,7 +7,7 @@
 **Docente:** Prof. Roger Moura Sarmento
 
 ![Java](https://img.shields.io/badge/Java-21-47232C?style=for-the-badge&logo=openjdk&logoColor=D2E7AA)
-![Interface](https://img.shields.io/badge/Interface-Terminal-66997B?style=for-the-badge&logo=windowsterminal&logoColor=white)
+![Interface](https://img.shields.io/badge/Interface-Java_Swing-66997B?style=for-the-badge&logo=java&logoColor=white)
 ![JDBC](https://img.shields.io/badge/Persist%C3%AAncia-JDBC-66997B?style=for-the-badge)
 ![MySQL](https://img.shields.io/badge/Banco_de_Dados-MySQL-A4CA8B?style=for-the-badge&logo=mysql&logoColor=27081D)
 ![License](https://img.shields.io/badge/Licen%C3%A7a-MIT-27081D?style=for-the-badge)
@@ -20,7 +20,7 @@
 | Integrante | Escopo e Entregas |
 | :--- | :--- |
 | **Rayssa** | Desenvolvimento completo da base do sistema desde a `v0.0.0` até a `v5.1.0` (arquitetura MVC, padrão DAO e persistência em arquivo TXT), além da criação do modelo visual e estrutural (wireframes/mockups) da interface da Agenda de Contatos. |
-| **Felipe Chen Fan** | Implementação da `v6.0.0`, com migração da persistência para banco de dados relacional (**JDBC + MySQL**), e evolução para a `v6.1.0`, com campos complementares, favoritos, filtros e fluxos de edição e exclusão com confirmação visual, mantendo MVC e DAO. |
+| **Felipe Chen Fan** | Implementação da `v6.0.0`, com migração da persistência para banco de dados relacional (**JDBC + MySQL**), evolução da `v6.1.0` e desenvolvimento da interface Swing da `v7.0.0`, mantendo MVC e DAO. |
 
 ---
 
@@ -28,9 +28,11 @@
 
 A **Agenda de Contatos** é um módulo desktop de gestão de contatos pessoais e profissionais desenvolvido como parte do ecossistema de sistemas da **Prosa Code**, além de atuar como um projeto didático incremental para acompanhar a evolução dos conceitos trabalhados na disciplina de **Programação Orientada a Objetos (POO)**.
 
-O sistema acompanha a evolução dos conceitos de programação — desde a utilização de variáveis e estruturas de dados em console até a aplicação de princípios de orientação a objetos, organização em camadas, persistência e uma interface gráfica rica em estilo *pixel art*, inspirada na estética botânica e acolhedora de cafés.
+O sistema acompanha a evolução dos conceitos de programação — desde a utilização de variáveis e estruturas de dados em console até a aplicação de orientação a objetos, organização em camadas, persistência relacional e uma interface desktop em Java Swing com identidade retrô neo-brutalista em tons de verde.
 
 Na `v6.0.0`, a aplicação Java de terminal permite cadastrar, listar, pesquisar, atualizar e excluir contatos armazenados no MySQL. Categorias, favoritos e navegação alfabética aparecem nos materiais de UI/UX como protótipo e planejamento visual; esses recursos não fazem parte da aplicação Java desta versão.
+
+Na `v7.0.0`, a aplicação passa a iniciar por uma interface gráfica desktop em Swing, com telas de boas-vindas e agenda. A camada MVC + DAO e a persistência JDBC/MySQL permanecem compartilhadas; a interface de terminal `AgendaView` é mantida como legado da `v6.1.0`.
 
 ---
 
@@ -40,13 +42,13 @@ Na `v6.0.0`, a aplicação Java de terminal permite cadastrar, listar, pesquisar
 
 - 💾 **Persistência de Dados:** Armazenar os contatos no MySQL por meio de JDBC. O arquivo `contatos.txt` permanece no projeto como registro legado e não é importado automaticamente.
 
-- 🗂️ **Categorização Prática:** Planejar categorias (*Todos*, *Favoritos*, *Amigos*, *Família* e *Trabalho*) para uma evolução futura da aplicação.
+- 🗂️ **Organização dos Contatos:** Usar categorias (*Geral*, *Família*, *Amigos* e *Trabalho*) e favoritos para facilitar a localização e priorização dos registros.
 
-- 🔍 **Busca e Navegação Ágil:** Na versão atual, pesquisar contatos por ID ou por nome, incluindo correspondências parciais. Filtros visuais e índice alfabético permanecem planejados.
+- 🔍 **Busca e Navegação Ágil:** Pesquisar por ID ou nome, localizar nomes em tempo real na interface Swing e filtrar a listagem por favoritos ou categoria.
 
-- 🎨 **Interface Temática em Pixel Art:** Proporcionar uma experiência gráfica imersiva alinhada à paleta de cores oficial da Prosa Code.
+- 🎨 **Interface Desktop Retrô:** Oferecer uma experiência Java Swing com componentes próprios, caixas com sombra sólida e a paleta verde da Prosa Code.
 
-- 🧩 **Evolução Incremental em POO:** Aplicar classes e objetos, coleções tipadas, encapsulamento, construtores, injeção de dependências e os padrões arquiteturais (**DAO** e **MVC**). A aplicação atual usa **JDBC/MySQL**; interface gráfica permanece planejada.
+- 🧩 **Evolução Incremental em POO:** Aplicar classes e objetos, coleções tipadas, encapsulamento, construtores, injeção de dependências e os padrões arquiteturais (**DAO** e **MVC**). A aplicação atual usa **Java Swing** e **JDBC/MySQL**.
 
 ---
 
@@ -152,9 +154,9 @@ A validação final da versão depende de compilação no Eclipse e de uma conex
 | **`v5.1.0`** | Consolidação do MVC, centralização das interações na View e simplificação da classe `Principal` |
 | **`v6.0.0`** | Persistência JDBC/MySQL, busca por ID ou nome e atualização/exclusão pelo ID |
 | **`v6.1.0`** | Campos complementares do contato, migração segura do schema, favoritos, filtro por categoria, listagem tabular e confirmação visual nos fluxos de edição e exclusão |
+| **`v7.0.0`** | Interface gráfica desktop em Java Swing com identidade retrô Prosa Code, mantendo MVC, DAO e MySQL |
 
-### 🗺️ Próxima Evolução (Roadmap)
-- **`v7.0.0` — Interface gráfica:** Planejar a migração da interação de terminal para uma interface JavaFX/FXML integrada ao MVC e ao DAO.
+`AgendaView` permanece disponível como interface de terminal legada da `v6.1.0`; a execução principal da `v7.0.0` abre a interface Swing.
 
 ### 🏷️ Controle de Versões
 O histórico abaixo registra as versões do produto documentadas pela equipe; a lista não afirma que cada versão possua uma tag Git. Tags de release devem corresponder a entregas concluídas no repositório do produto.
@@ -183,6 +185,11 @@ O histórico abaixo registra as versões do produto documentadas pela equipe; a 
 - v5
   - v5.0.0
   - v5.1.0
+- v6
+  - v6.0.0
+  - v6.1.0
+- v7
+  - v7.0.0
 ```
 
 ---
@@ -194,7 +201,7 @@ O histórico abaixo registra as versões do produto documentadas pela equipe; a 
 3. Instalar e iniciar o **MySQL Server**.
 4. Conferir se `lib/mysql-connector-j-26.10.0.jar` está no Build Path do Eclipse.
 5. Opcionalmente, configurar `DB_URL`, `DB_USER` e `DB_PASSWORD` nas variáveis de ambiente da configuração Run.
-6. Localizar `Principal`, no pacote `br.edu.principal`, e executar `main()`.
+6. Localizar `Principal`, no pacote `br.edu.principal`, e executar `main()` para abrir a tela inicial Swing.
 
 > *Nota:* Na primeira execução, o aplicativo solicita autorização para criar o banco ou a tabela quando estiverem ausentes. O arquivo `contatos.txt` é legado e não é carregado pela versão MySQL.
 
@@ -208,10 +215,11 @@ O histórico abaixo registra as versões do produto documentadas pela equipe; a 
 | **Arquitetura** | Padrões MVC e DAO | Separação completa entre Model, View, Controller e persistência desacoplada |
 | **Coleções** | Java Collections Framework | Estruturas dinâmicas (`List` e `ArrayList`) |
 | **Persistência legada** | Java I/O (`java.io`) | Arquivo `contatos.txt` preservado; não utilizado pela v6.0.0 |
-| **Interface** | Terminal | Entrada e saída textual na versão atual |
+| **Interface atual** | Java Swing | Interface desktop da v7.0.0, com componentes visuais personalizados |
+| **Interface legada** | Terminal | `AgendaView`, mantida para referência e execução do fluxo CLI da v6.1.0 |
 | **Banco de Dados** | MySQL | Armazenamento relacional dos contatos em `dbAgenda.tbContato` |
 | **Persistência Relacional** | JDBC / MySQL Connector/J | Conexão e execução de operações SQL parametrizadas |
-| **Design visual** | Wireframes, mockups e protótipo HTML | Materiais de planejamento UI/UX; não são telas integradas ao aplicativo Java |
+| **Design visual** | Swing customizado, wireframes, mockups e protótipo HTML | Componentes retrô da Prosa Code integrados à aplicação; os demais materiais documentam referências e planejamento UI/UX |
 | **Controle de Versão** | Git / GitHub | Gestão do histórico de código-fonte e documentação do repositório |
 
 ---
@@ -228,13 +236,6 @@ O histórico abaixo registra as versões do produto documentadas pela equipe; a 
 ├── README.md
 ├── contatos.txt                       # Arquivo legado; não usado pela v6.0.0
 ├── bin/                               # Saída de compilação, gerada pelo Eclipse
-│   └── br/edu/
-│       ├── conexao/{Conexao,InicializadorBanco}.class
-│       ├── controle/AgendaController.class
-│       ├── dao/ContatoDAO.class
-│       ├── modelo/Contato.class
-│       ├── principal/Principal.class
-│       └── visao/AgendaView.class
 ├── database/
 │   ├── README.md
 │   ├── DER/.gitkeep
@@ -272,7 +273,18 @@ O histórico abaixo registra as versões do produto documentadas pela equipe; a 
 │   ├── dao/ContatoDAO.java
 │   ├── modelo/Contato.java
 │   ├── principal/Principal.java
-│   └── visao/AgendaView.java
+│   └── visao/
+│       ├── AgendaView.java             # Interface CLI legada da v6.1.0
+│       ├── AgendaFrame.java            # Agenda desktop Swing
+│       ├── TelaInicialFrame.java       # Boas-vindas e status do banco
+│       └── componentes/
+│           ├── PaletaProsa.java
+│           ├── FundoFaixasVerdesPanel.java
+│           ├── CartaoRetroPanel.java
+│           ├── BotaoRetro.java
+│           ├── CampoTextoRetro.java
+│           ├── ComboRetro.java
+│           └── TituloProsaLabel.java
 └── support/
     ├── README.md
     ├── documents/.gitkeep
@@ -283,7 +295,7 @@ O histórico abaixo registra as versões do produto documentadas pela equipe; a 
 
 O diretório `.git/` contém metadados do controle de versão e não faz parte dos arquivos do produto. `bin/` contém classes compiladas; `.settings/` guarda preferências locais do Eclipse.
 
-## Estado atual do produto — v6.1.0
+## Base anterior — v6.1.0
 
 A versão `v6.1.0` amplia os dados de cada contato com categoria, indicador de favorito, endereço/cidade e observações. O cadastro, a edição, as consultas e a listagem persistem esses campos em MySQL por JDBC.
 
@@ -302,3 +314,22 @@ Na exclusão, a aplicação busca o contato pelo ID, apresenta todos os dados e 
 - Edição com exibição dos valores atuais; Enter conserva o valor correspondente. Endereço e observações podem ser limpos digitando `-`.
 - Foram corrigidas falhas de validação herdadas de versões anteriores: nome obrigatório com pelo menos dois caracteres e que não seja formado somente por números; celular obrigatório com 8 a 15 dígitos e máscara permitida; e-mail opcional validado quando preenchido; categoria limitada às opções numeradas de 1 a 4; favorito limitado a S/SIM/N/NAO/NÃO. Entradas inválidas são recusadas e solicitadas novamente.
 - Ajuste do alinhamento das caixas do console, reorganização do menu com a opção `0` para sair e leitura de entrada sem bloqueio antes da exibição do menu.
+
+## v7.0.0 — Interface Gráfica Desktop (Java Swing)
+
+A `v7.0.0` substitui a interface principal de linha de comando por uma interface gráfica desktop nativa em Java Swing. As camadas de modelo, Controller, DAO e persistência JDBC/MySQL são reutilizadas: a GUI acessa `Contato` por `AgendaController` e `ContatoDAO`, mantendo o armazenamento em `dbAgenda.tbContato`. A classe `AgendaView.java` permanece como interface CLI legada da `v6.1.0`.
+
+### Identidade visual Prosa Code
+
+A identidade retrô neo-brutalista usa quatro faixas horizontais verdes, cartões cinza-claro com contorno preto e sombra sólida deslocada, tipografia monoespaçada e o título `PROSA CODE` com sombra. Os componentes próprios são `FundoFaixasVerdesPanel`, `CartaoRetroPanel`, `BotaoRetro`, `CampoTextoRetro`, `ComboRetro`, `TituloProsaLabel` e a paleta compartilhada `PaletaProsa`, todos no pacote `br.edu.visao.componentes`.
+
+### Fluxos e funcionalidades da GUI
+
+- A tela inicial identifica o operador opcionalmente, consulta o status do MySQL e verifica `dbAgenda` e `tbContato` antes de abrir a agenda. Se o banco ou a tabela não existir, solicita confirmação gráfica; tabelas existentes passam pela migração aditiva das colunas da `v6.1.0`.
+- O formulário permite cadastrar e editar contatos com validação de nome, celular e e-mail, além de categoria, favorito, endereço e observações.
+- A tabela interativa exibe ID, favorito, nome, celular, e-mail, categoria e endereço. Selecionar uma linha carrega os dados no formulário; a busca por nome filtra enquanto o usuário digita, e os filtros mostram todos, favoritos ou uma categoria.
+- A ação rápida alterna o favorito. A exclusão apresenta todos os campos do contato e exige confirmação antes de removê-lo.
+
+### Execução e pacotes
+
+No Eclipse, atualize o projeto e execute `src/br/edu/principal/Principal.java`. O `main()` agenda a criação da interface em `SwingUtilities.invokeLater(...)`; o driver MySQL permanece em `lib/mysql-connector-j-26.10.0.jar`. A nova organização de pacotes está listada em [Organização do Projeto](#-organização-do-projeto), incluindo `br.edu.visao.AgendaFrame`, `br.edu.visao.TelaInicialFrame` e `br.edu.visao.componentes`.

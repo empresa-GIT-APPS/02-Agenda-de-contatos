@@ -20,7 +20,7 @@
 | Integrante | Escopo e Entregas |
 | :--- | :--- |
 | **Rayssa** | Desenvolvimento completo da base do sistema desde a `v0.0.0` até a `v5.1.0` (arquitetura MVC, padrão DAO e persistência em arquivo TXT), além da criação do modelo visual e estrutural (wireframes/mockups) da interface da Agenda de Contatos. |
-| **Felipe Chen Fan** | Implementação da `v6.0.0`, com migração da persistência para banco de dados relacional (**JDBC + MySQL**), evolução da `v6.1.0` e desenvolvimento da interface Swing da `v7.0.0`, mantendo MVC e DAO. |
+| **Felipe Chen Fan** | Implementação da `v6.0.0`, evolução da `v6.1.0` e desenvolvimento das interfaces Swing das versões `v7.0.0` e `v7.1.0`, mantendo MVC, DAO e JDBC/MySQL. |
 
 ---
 
@@ -33,6 +33,8 @@ O sistema acompanha a evolução dos conceitos de programação — desde a util
 Na `v6.0.0`, a aplicação Java de terminal permite cadastrar, listar, pesquisar, atualizar e excluir contatos armazenados no MySQL. Categorias, favoritos e navegação alfabética aparecem nos materiais de UI/UX como protótipo e planejamento visual; esses recursos não fazem parte da aplicação Java desta versão.
 
 Na `v7.0.0`, a aplicação passa a iniciar por uma interface gráfica desktop em Swing, com telas de boas-vindas e agenda. A camada MVC + DAO e a persistência JDBC/MySQL permanecem compartilhadas; a interface de terminal `AgendaView` é mantida como legado da `v6.1.0`.
+
+Na `v7.1.0`, a agenda aprimora os filtros e a navegação da tabela, permite marcar e excluir vários contatos em lote com confirmação explícita e oferece um botão próprio para fechar a janela.
 
 ---
 
@@ -155,8 +157,9 @@ A validação final da versão depende de compilação no Eclipse e de uma conex
 | **`v6.0.0`** | Persistência JDBC/MySQL, busca por ID ou nome e atualização/exclusão pelo ID |
 | **`v6.1.0`** | Campos complementares do contato, migração segura do schema, favoritos, filtro por categoria, listagem tabular e confirmação visual nos fluxos de edição e exclusão |
 | **`v7.0.0`** | Interface gráfica desktop em Java Swing com identidade retrô Prosa Code, mantendo MVC, DAO e MySQL |
+| **`v7.1.0`** | Filtro automático por categoria, ordenação A–Z, seleção múltipla e exclusão em lote confirmada, além de botão para fechar a agenda |
 
-`AgendaView` permanece disponível como interface de terminal legada da `v6.1.0`; a execução principal da `v7.0.0` abre a interface Swing.
+`AgendaView` permanece disponível como interface de terminal legada da `v6.1.0`; a execução principal a partir da `v7.0.0` abre a interface Swing.
 
 ### 🏷️ Controle de Versões
 O histórico abaixo registra as versões do produto documentadas pela equipe; a lista não afirma que cada versão possua uma tag Git. Tags de release devem corresponder a entregas concluídas no repositório do produto.
@@ -190,6 +193,7 @@ O histórico abaixo registra as versões do produto documentadas pela equipe; a 
   - v6.1.0
 - v7
   - v7.0.0
+  - v7.1.0
 ```
 
 ---
@@ -215,7 +219,7 @@ O histórico abaixo registra as versões do produto documentadas pela equipe; a 
 | **Arquitetura** | Padrões MVC e DAO | Separação completa entre Model, View, Controller e persistência desacoplada |
 | **Coleções** | Java Collections Framework | Estruturas dinâmicas (`List` e `ArrayList`) |
 | **Persistência legada** | Java I/O (`java.io`) | Arquivo `contatos.txt` preservado; não utilizado pela v6.0.0 |
-| **Interface atual** | Java Swing | Interface desktop da v7.0.0, com componentes visuais personalizados |
+| **Interface atual** | Java Swing | Interface desktop da v7.1.0, com componentes visuais personalizados |
 | **Interface legada** | Terminal | `AgendaView`, mantida para referência e execução do fluxo CLI da v6.1.0 |
 | **Banco de Dados** | MySQL | Armazenamento relacional dos contatos em `dbAgenda.tbContato` |
 | **Persistência Relacional** | JDBC / MySQL Connector/J | Conexão e execução de operações SQL parametrizadas |
@@ -333,3 +337,15 @@ A identidade retrô neo-brutalista usa quatro faixas horizontais verdes, cartõe
 ### Execução e pacotes
 
 No Eclipse, atualize o projeto e execute `src/br/edu/principal/Principal.java`. O `main()` agenda a criação da interface em `SwingUtilities.invokeLater(...)`; o driver MySQL permanece em `lib/mysql-connector-j-26.10.0.jar`. A nova organização de pacotes está listada em [Organização do Projeto](#-organização-do-projeto), incluindo `br.edu.visao.AgendaFrame`, `br.edu.visao.TelaInicialFrame` e `br.edu.visao.componentes`.
+
+## v7.1.0 — Filtros, seleção múltipla e navegação
+
+A `v7.1.0` aprimora a tela Swing sem substituir as camadas MVC + DAO nem a persistência MySQL:
+
+- O combo de categoria filtra a lista assim que uma categoria é escolhida. `TODOS` limpa a busca e restaura a categoria padrão.
+- A lista abre e recarrega em ordem alfabética A–Z, ignorando maiúsculas e minúsculas, e inclui o botão `ORDENAR A-Z`.
+- Uma coluna de checkboxes permite selecionar contatos e solicitar exclusão em lote. O diálogo mostra cada ID e nome e oferece `Sim, excluir` ou `Não, cancelar`; a operação em lote usa transação para evitar remoção parcial.
+- A exclusão individual também mostra ID e nome e exige confirmação explícita. O botão `FECHAR AGENDA` e o controle de fechar da janela pedem confirmação antes de encerrar.
+- O campo de busca exibe a dica `Buscar contato por nome...` quando está vazio.
+
+As telas inicial e principal identificam a versão como `v7.1.0`. A estrutura de pacotes continua em `br.edu.visao` e `br.edu.visao.componentes`; a interface CLI `AgendaView.java` permanece como legado da `v6.1.0`.

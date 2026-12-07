@@ -106,6 +106,32 @@ public class ContatoDAO {
         }
     }
 
+    public int excluirVarios(List<Integer> ids) throws SQLException {
+        if (ids == null || ids.isEmpty()) return 0;
+        String sql = "DELETE FROM tbContato WHERE id = ?";
+        try (Connection conn = obterConexao()) {
+            boolean autoCommitOriginal = conn.getAutoCommit();
+            conn.setAutoCommit(false);
+            try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+                int excluidos = 0;
+                for (int id : ids) {
+                    stmt.setInt(1, id);
+                    if (stmt.executeUpdate() != 1) {
+                        throw new SQLException("O contato de ID " + id + " não foi encontrado; exclusão em lote cancelada.");
+                    }
+                    excluidos++;
+                }
+                conn.commit();
+                return excluidos;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(autoCommitOriginal);
+            }
+        }
+    }
+
     public List<Contato> listarFavoritos() throws SQLException {
         return listarPorConsulta("SELECT " + COLUNAS + " FROM tbContato WHERE favorito = ? ORDER BY nome, id", true);
     }

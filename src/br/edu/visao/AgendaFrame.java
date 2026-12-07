@@ -9,6 +9,7 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import javax.swing.BorderFactory;
@@ -21,12 +22,17 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.ListSelectionModel;
+import javax.swing.RowSorter;
+import javax.swing.SortOrder;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
+import javax.swing.table.TableRowSorter;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import br.edu.controle.AgendaController;
 import br.edu.modelo.Contato;
 import br.edu.visao.componentes.BotaoRetro;
@@ -42,9 +48,11 @@ public class AgendaFrame extends JFrame {
 
 	private enum Filtro { TODOS, FAVORITOS, CATEGORIA }
     private static final String[] CATEGORIAS = {"Geral", "Família", "Amigos", "Trabalho"};
+    private static final String[] FILTROS_CATEGORIA = {"Selecione uma categoria...", "Geral", "Família", "Amigos", "Trabalho"};
 
     private final AgendaController controller;
     private final String operador;
+    private boolean restaurandoFiltros;
     private final CampoTextoRetro campoId = new CampoTextoRetro(8);
     private final CampoTextoRetro campoNome = new CampoTextoRetro(22);
     private final CampoTextoRetro campoCelular = new CampoTextoRetro(22);
@@ -54,11 +62,16 @@ public class AgendaFrame extends JFrame {
     private final CampoTextoRetro campoEndereco = new CampoTextoRetro(22);
     private final JTextArea campoObservacoes = new JTextArea(3, 22);
     private final CampoTextoRetro campoBusca = new CampoTextoRetro(25);
-    private final ComboRetro filtroCategoria = new ComboRetro(CATEGORIAS);
+    private final ComboRetro filtroCategoria = new ComboRetro(FILTROS_CATEGORIA);
     private final DefaultTableModel modeloTabela = new DefaultTableModel(
-            new Object[]{"ID", "★", "Nome", "Celular", "E-mail", "Categoria", "Endereço"}, 0) {
+            new Object[]{"Excluir", "ID", "★", "Nome", "Celular", "E-mail", "Categoria", "Endereço"}, 0) {
         private static final long serialVersionUID = 1L;
-        @Override public boolean isCellEditable(int row, int column) { return false; }
+        @Override public Class<?> getColumnClass(int columnIndex) {
+            if (columnIndex == 0) return Boolean.class;
+            if (columnIndex == 1) return Integer.class;
+            return String.class;
+        }
+        @Override public boolean isCellEditable(int row, int column) { return column == 0; }
     };
     private final JTable tabela = new JTable(modeloTabela);
     private final List<Contato> contatosExibidos = new ArrayList<>();
@@ -66,14 +79,17 @@ public class AgendaFrame extends JFrame {
     private Filtro filtro = Filtro.TODOS;
 
     public AgendaFrame(AgendaController controller, String operador) {
-        super("Prosa Code | Agenda de Contatos v7.0.0");
+        super("Prosa Code | Agenda de Contatos v7.1.0");
         this.controller = controller;
         this.operador = operador == null || operador.isBlank() ? "" : operador.trim();
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         setMinimumSize(new java.awt.Dimension(1120, 760));
         setSize(1360, 850);
         setLocationRelativeTo(null);
         setContentPane(criarConteudo());
+        addWindowListener(new WindowAdapter() {
+            @Override public void windowClosing(WindowEvent e) { fecharAgenda(); }
+        });
         configurarTabela();
         configurarEventos();
         carregarContatos();
@@ -87,16 +103,23 @@ public class AgendaFrame extends JFrame {
         JPanel topo = new JPanel(new BorderLayout(8, 0));
         topo.setOpaque(false);
         topo.add(new TituloProsaLabel(), BorderLayout.WEST);
-        JLabel tituloAgenda = new JLabel("AGENDA DE CONTATOS  |  v7.0.0", SwingConstants.CENTER);
+        JPanel identificacao = new JPanel(new BorderLayout(4, 4));
+        identificacao.setOpaque(false);
+        JLabel tituloAgenda = new JLabel("AGENDA DE CONTATOS  |  v7.1.0", SwingConstants.CENTER);
         tituloAgenda.setFont(new Font("Monospaced", Font.BOLD, 19));
         tituloAgenda.setForeground(Color.WHITE);
-        topo.add(tituloAgenda, BorderLayout.SOUTH);
+        identificacao.add(tituloAgenda, BorderLayout.CENTER);
         if (!operador.isBlank()) {
             JLabel labelOperador = new JLabel("OPERADOR: " + operador);
             labelOperador.setFont(PaletaProsa.FONTE);
             labelOperador.setForeground(Color.WHITE);
-            topo.add(labelOperador, BorderLayout.EAST);
+            identificacao.add(labelOperador, BorderLayout.SOUTH);
         }
+        topo.add(identificacao, BorderLayout.CENTER);
+        BotaoRetro botaoFecharAgenda = new BotaoRetro("FECHAR AGENDA", PaletaProsa.CARTAO);
+        botaoFecharAgenda.setFont(new Font("Monospaced", Font.BOLD, 11));
+        topo.add(botaoFecharAgenda, BorderLayout.EAST);
+        botaoFecharAgenda.addActionListener(e -> fecharAgenda());
         fundo.add(topo, BorderLayout.NORTH);
 
         JPanel conteudo = new JPanel(new BorderLayout(18, 0));
@@ -160,23 +183,29 @@ public class AgendaFrame extends JFrame {
         JPanel controles = new JPanel(new BorderLayout(8, 8));
         controles.setOpaque(false);
         CampoTextoRetro busca = campoBusca;
+        busca.setPlaceholder("Buscar contato por nome...");
         busca.setToolTipText("Busca imediata por nome");
         controles.add(busca, BorderLayout.NORTH);
 
         BotaoRetro todos = new BotaoRetro("TODOS", PaletaProsa.CARTAO);
         BotaoRetro favoritos = new BotaoRetro("FAVORITOS ★", PaletaProsa.CARTAO);
         BotaoRetro porCategoria = new BotaoRetro("POR CATEGORIA", PaletaProsa.CARTAO);
+        BotaoRetro ordenarAz = new BotaoRetro("ORDENAR A-Z", PaletaProsa.CARTAO);
         BotaoRetro favoritar = new BotaoRetro("★ FAVORITAR", PaletaProsa.OLIVA);
-        for (BotaoRetro botao : new BotaoRetro[]{todos, favoritos, porCategoria, favoritar}) {
-            botao.setFont(new Font("Monospaced", Font.BOLD, 11));
+        BotaoRetro excluirSelecionados = new BotaoRetro("EXCLUIR SELECIONADOS", PaletaProsa.PERIGO);
+        for (BotaoRetro botao : new BotaoRetro[]{todos, favoritos, porCategoria, ordenarAz, favoritar, excluirSelecionados}) {
+            botao.setFont(new Font("Monospaced", Font.BOLD, 10));
         }
-        JPanel filtros = new JPanel(new java.awt.GridLayout(2, 3, 7, 5));
+        JPanel filtros = new JPanel(new java.awt.GridLayout(3, 3, 7, 5));
         filtros.setOpaque(false);
         filtros.add(todos);
         filtros.add(favoritos);
         filtros.add(porCategoria);
         filtros.add(filtroCategoria);
+        filtros.add(ordenarAz);
         filtros.add(favoritar);
+        filtros.add(excluirSelecionados);
+        filtros.add(new JLabel());
         filtros.add(new JLabel());
         controles.add(filtros, BorderLayout.CENTER);
         JPanel cabecalho = new JPanel(new BorderLayout(8, 8));
@@ -194,11 +223,25 @@ public class AgendaFrame extends JFrame {
         dica.setFont(new Font("Monospaced", Font.PLAIN, 12));
         cartao.add(dica, BorderLayout.SOUTH);
 
-        todos.addActionListener(e -> { filtro = Filtro.TODOS; atualizarTabela(); });
+        todos.addActionListener(e -> mostrarTodos());
         favoritos.addActionListener(e -> { filtro = Filtro.FAVORITOS; atualizarTabela(); });
-        porCategoria.addActionListener(e -> { filtro = Filtro.CATEGORIA; atualizarTabela(); });
-        filtroCategoria.addActionListener(e -> { if (filtro == Filtro.CATEGORIA) atualizarTabela(); });
+        porCategoria.addActionListener(e -> {
+            if (filtroCategoria.getSelectedIndex() == 0) {
+                mostrarAviso("Selecione uma categoria para aplicar o filtro.");
+                return;
+            }
+            filtro = Filtro.CATEGORIA;
+            atualizarTabela();
+        });
+        filtroCategoria.addActionListener(e -> {
+            if (!restaurandoFiltros) {
+                filtro = filtroCategoria.getSelectedIndex() == 0 ? Filtro.TODOS : Filtro.CATEGORIA;
+                atualizarTabela();
+            }
+        });
+        ordenarAz.addActionListener(e -> ordenarPorNomeAZ());
         favoritar.addActionListener(e -> alternarFavoritoSelecionado());
+        excluirSelecionados.addActionListener(e -> excluirSelecionados());
         return cartao;
     }
 
@@ -245,18 +288,22 @@ public class AgendaFrame extends JFrame {
         tabela.setGridColor(PaletaProsa.PRETO);
         tabela.setRowHeight(28);
         tabela.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tabela.setAutoCreateRowSorter(true);
+        TableRowSorter<DefaultTableModel> ordenador = new TableRowSorter<>(modeloTabela);
+        ordenador.setComparator(3, String.CASE_INSENSITIVE_ORDER);
+        tabela.setRowSorter(ordenador);
         JTableHeader cabecalho = tabela.getTableHeader();
         cabecalho.setFont(new Font("Monospaced", Font.BOLD, 12));
         cabecalho.setBackground(PaletaProsa.OLIVA);
         cabecalho.setForeground(PaletaProsa.PRETO);
-        tabela.getColumnModel().getColumn(0).setPreferredWidth(48);
-        tabela.getColumnModel().getColumn(1).setPreferredWidth(35);
-        tabela.getColumnModel().getColumn(2).setPreferredWidth(150);
-        tabela.getColumnModel().getColumn(3).setPreferredWidth(125);
-        tabela.getColumnModel().getColumn(4).setPreferredWidth(170);
-        tabela.getColumnModel().getColumn(5).setPreferredWidth(100);
-        tabela.getColumnModel().getColumn(6).setPreferredWidth(150);
+        tabela.getColumnModel().getColumn(0).setPreferredWidth(62);
+        tabela.getColumnModel().getColumn(1).setPreferredWidth(52);
+        tabela.getColumnModel().getColumn(2).setPreferredWidth(35);
+        tabela.getColumnModel().getColumn(3).setPreferredWidth(150);
+        tabela.getColumnModel().getColumn(4).setPreferredWidth(125);
+        tabela.getColumnModel().getColumn(5).setPreferredWidth(170);
+        tabela.getColumnModel().getColumn(6).setPreferredWidth(100);
+        tabela.getColumnModel().getColumn(7).setPreferredWidth(150);
+        aplicarOrdenacaoAZ();
     }
 
     private void configurarEventos() {
@@ -277,8 +324,33 @@ public class AgendaFrame extends JFrame {
     private void carregarContatos() {
         try {
             contatos = controller.listarContatos();
+            contatos.sort(Comparator.comparing((Contato c) -> nuloComoVazio(c.getNome()), String.CASE_INSENSITIVE_ORDER)
+                    .thenComparingInt(Contato::getId));
             atualizarTabela();
+            aplicarOrdenacaoAZ();
         } catch (SQLException e) { mostrarErro("Não foi possível carregar os contatos.\n" + e.getMessage()); }
+    }
+
+    private void ordenarPorNomeAZ() {
+        contatos.sort(Comparator.comparing((Contato c) -> nuloComoVazio(c.getNome()), String.CASE_INSENSITIVE_ORDER)
+                .thenComparingInt(Contato::getId));
+        atualizarTabela();
+        aplicarOrdenacaoAZ();
+    }
+
+    private void aplicarOrdenacaoAZ() {
+        if (tabela.getRowSorter() != null) {
+            tabela.getRowSorter().setSortKeys(List.of(new RowSorter.SortKey(3, SortOrder.ASCENDING)));
+        }
+    }
+
+    private void mostrarTodos() {
+        restaurandoFiltros = true;
+        filtro = Filtro.TODOS;
+        campoBusca.setText("");
+        filtroCategoria.setSelectedIndex(0);
+        restaurandoFiltros = false;
+        atualizarTabela();
     }
 
     private void atualizarTabela() {
@@ -292,7 +364,7 @@ public class AgendaFrame extends JFrame {
                     && !nuloComoVazio(contato.getCategoria()).equalsIgnoreCase(nuloComoVazio(categoriaSelecionada))) continue;
             if (!nuloComoVazio(contato.getNome()).toLowerCase(Locale.ROOT).contains(termo)) continue;
             contatosExibidos.add(contato);
-            modeloTabela.addRow(new Object[]{contato.getId(), contato.isFavorito() ? "★" : "",
+            modeloTabela.addRow(new Object[]{Boolean.FALSE, contato.getId(), contato.isFavorito() ? "★" : "",
                     contato.getNome(), contato.getCelular(), contato.getEmail(), contato.getCategoria(), contato.getEndereco()});
         }
     }
@@ -343,23 +415,63 @@ public class AgendaFrame extends JFrame {
             int id = Integer.parseInt(idTexto);
             Contato contato = controller.pesquisarContatoPorId(id);
             if (contato == null) { mostrarAviso("Contato não encontrado."); limparFormulario(); carregarContatos(); return; }
-            JTextArea detalhes = new JTextArea(detalhesContato(contato), 10, 38);
-            detalhes.setEditable(false);
-            detalhes.setLineWrap(true);
-            detalhes.setWrapStyleWord(true);
-            detalhes.setFont(PaletaProsa.FONTE);
-            detalhes.setBackground(PaletaProsa.CARTAO);
-            detalhes.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-            JPanel confirmacao = new JPanel(new BorderLayout(8, 8));
-            confirmacao.add(new JLabel("Confira os dados antes da exclusão definitiva:"), BorderLayout.NORTH);
-            confirmacao.add(new JScrollPane(detalhes), BorderLayout.CENTER);
-            UIManager.put("OptionPane.messageFont", PaletaProsa.FONTE);
-            int resposta = JOptionPane.showConfirmDialog(this, confirmacao, "Excluir contato",
-                    JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-            if (resposta != JOptionPane.YES_OPTION) return;
+            if (!confirmarExclusao(List.of(contato))) return;
             if (controller.excluirContato(id)) { mostrarInfo("Contato excluído com sucesso."); limparFormulario(); carregarContatos(); }
             else mostrarAviso("Contato não encontrado.");
         } catch (SQLException | NumberFormatException e) { mostrarErro("Não foi possível excluir o contato.\n" + e.getMessage()); }
+    }
+
+    private void excluirSelecionados() {
+        List<Contato> selecionados = new ArrayList<>();
+        List<Integer> ids = new ArrayList<>();
+        for (int linha = 0; linha < modeloTabela.getRowCount(); linha++) {
+            if (Boolean.TRUE.equals(modeloTabela.getValueAt(linha, 0)) && linha < contatosExibidos.size()) {
+                Contato contato = contatosExibidos.get(linha);
+                selecionados.add(contato);
+                ids.add(contato.getId());
+            }
+        }
+        if (ids.isEmpty()) { mostrarAviso("Marque um ou mais contatos na coluna Excluir antes de continuar."); return; }
+        if (!confirmarExclusao(selecionados)) return;
+        try {
+            int removidos = controller.excluirContatos(ids);
+            if (removidos == ids.size()) mostrarInfo("" + removidos + " contato(s) excluído(s) com sucesso.");
+            limparFormulario();
+            carregarContatos();
+        } catch (SQLException e) {
+            mostrarErro("A exclusão em lote foi cancelada; nenhum contato foi removido.\n" + e.getMessage());
+        }
+    }
+
+    private boolean confirmarExclusao(List<Contato> contatosAlvo) {
+        StringBuilder lista = new StringBuilder();
+        for (Contato contato : contatosAlvo) {
+            lista.append("ID ").append(contato.getId()).append(" — ")
+                    .append(nuloComoVazio(contato.getNome())).append('\n');
+        }
+        JTextArea detalhes = new JTextArea(lista.toString(), Math.min(12, contatosAlvo.size() + 1), 42);
+        detalhes.setEditable(false);
+        detalhes.setLineWrap(true);
+        detalhes.setWrapStyleWord(true);
+        detalhes.setFont(PaletaProsa.FONTE);
+        detalhes.setBackground(PaletaProsa.CARTAO);
+        detalhes.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        JPanel confirmacao = new JPanel(new BorderLayout(8, 8));
+        confirmacao.add(new JLabel("Confirme os contatos que serão removidos definitivamente:"), BorderLayout.NORTH);
+        confirmacao.add(new JScrollPane(detalhes), BorderLayout.CENTER);
+        Object[] opcoes = {"Sim, excluir", "Não, cancelar"};
+        UIManager.put("OptionPane.messageFont", PaletaProsa.FONTE);
+        int resposta = JOptionPane.showOptionDialog(this, confirmacao, "Confirmar exclusão",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, opcoes, opcoes[1]);
+        return resposta == 0;
+    }
+
+    private void fecharAgenda() {
+        Object[] opcoes = {"Sim, fechar", "Não, continuar"};
+        int resposta = JOptionPane.showOptionDialog(this, "Deseja fechar a Agenda de Contatos?",
+                "Fechar agenda", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
+                null, opcoes, opcoes[1]);
+        if (resposta == 0) dispose();
     }
 
     private void alternarFavoritoSelecionado() {

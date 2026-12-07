@@ -41,7 +41,7 @@ public class TelaInicialFrame extends JFrame {
     private final BotaoRetro botaoAtualizarStatus = new BotaoRetro("ATUALIZAR STATUS", PaletaProsa.CARTAO);
 
     public TelaInicialFrame(AgendaController controller, InicializadorBanco inicializador) {
-        super("Prosa Code | Agenda de Contatos");
+        super("Prosa Code | Agenda de Contatos v7.1.0");
         this.controller = controller;
         this.inicializador = inicializador;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -69,7 +69,7 @@ public class TelaInicialFrame extends JFrame {
         cartao.setLayout(new BorderLayout(12, 14));
         cartao.setPreferredSize(new java.awt.Dimension(660, 475));
 
-        JLabel titulo = new JLabel("AGENDA DE CONTATOS v7.0.0", SwingConstants.CENTER);
+        JLabel titulo = new JLabel("AGENDA DE CONTATOS v7.1.0", SwingConstants.CENTER);
         titulo.setFont(new Font("Monospaced", Font.BOLD, 22));
         titulo.setForeground(PaletaProsa.VERDE_TEXTO);
         JLabel subtitulo = new JLabel("Seus contatos organizados em um só lugar.", SwingConstants.CENTER);

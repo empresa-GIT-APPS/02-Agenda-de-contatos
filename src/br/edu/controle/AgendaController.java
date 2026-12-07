@@ -47,4 +47,8 @@ public class AgendaController {
     public boolean excluirContato(int id) throws SQLException {
         return dao.excluir(id);
     }
+
+    public int excluirContatos(List<Integer> ids) throws SQLException {
+        return dao.excluirVarios(ids);
+    }
 }
